@@ -1,1 +1,122 @@
-{}
+{
+"agastya": {
+"from": "https://static.wixstatic.com/media/eee33c_fd062a46630740dda65c80591134a624%7Emv2.png/v1/fill/w_180%2Ch_180%2Clg_1%2Cusm_0.66_1.00_0.01/eee33c_fd062a46630740dda65c80591134a624%7Emv2.png",
+"src": "assets/logos/agastya.png"
+},
+"artisans": {
+"from": "https://images.squarespace-cdn.com/content/v1/691b3ca4097f1656ccd69e28/9664863f-6c3b-4217-896e-551743e22d65/favicon.ico",
+"src": "assets/logos/artisans.webp"
+},
+"asylum": {
+"from": "https://cdn.prod.website-files.com/6a86d2f2669c6a997ae7b373/6b125a1126b78f02c881aaed_makers-asylum-favicon-light-color-512.png",
+"src": "assets/logos/asylum.png"
+},
+"atl": {
+"from": "https://aim.gov.in/images/favicon.png",
+"src": "assets/logos/atl.png"
+},
+"biocurious": {
+"from": "https://biocurious.org/images/Logo_favicon.jpg",
+"src": "assets/logos/biocurious.jpg"
+},
+"cba": {
+"from": "https://cba.mit.edu/favicon.ico",
+"src": "assets/logos/cba.ico"
+},
+"cbase": {
+"from": "https://c-base.org/static/img/favicon.png?h=445b9508",
+"src": "assets/logos/cbase.png"
+},
+"ccc": {
+"from": "https://www.ccc.de/apple-touch-icon.png",
+"src": "assets/logos/ccc.png"
+},
+"cchs": {
+"from": "https://i0.wp.com/www.hackmelbourne.org/wp-content/uploads/2020/11/cropped-CCHS_People_-_Ponytail.png?fit=180%2C180&ssl=1",
+"src": "assets/logos/cchs.png"
+},
+"cept": {
+"from": "https://cept.ac.in/favicons/apple-touch-icon.png",
+"src": "assets/logos/cept.png"
+},
+"cfi": {
+"from": "https://cfi.iitm.ac.in/logo192.png",
+"src": "assets/logos/cfi.png"
+},
+"cpl": {
+"from": "https://cdn-web-main.bibliocms.com/wp-content/uploads/sites/3/2016/04/CPLreverse_web_200x200.png",
+"src": "assets/logos/cpl.png"
+},
+"fabbcn": {
+"from": "https://fablabbcn.org/wp-content/uploads/2020/09/fablabbcn-favicon.svg",
+"src": "assets/logos/fabbcn.svg"
+},
+"fabcafe": {
+"from": "https://fabcafe.com/wp-content/themes/fabcafe/common/img/common/apple-touch-icon.png",
+"src": "assets/logos/fabcafe.png"
+},
+"fablivre": {
+"from": "https://www.fablablivresp.prefeitura.sp.gov.br/sites/default/files/favicon_2.png",
+"src": "assets/logos/fablivre.png"
+},
+"ffl": {
+"from": "https://fflib.org/wp-content/uploads/2020/08/cropped-transparent-icon-180x180.png",
+"src": "assets/logos/ffl.png"
+},
+"genspace": {
+"from": "https://images.squarespace-cdn.com/content/v1/588b7cc315d5dbdea1425e5e/1570552888452-YP87BM0IR8YNODMATL12/favicon.ico?format=100w",
+"src": "assets/logos/genspace.png"
+},
+"hsbxl": {
+"from": "https://hsbxl.be/images/favicon.svg",
+"src": "assets/logos/hsbxl.svg"
+},
+"karkhana": {
+"from": "https://karkhana.asia/wp-content/uploads/2023/05/download-180x180.png",
+"src": "assets/logos/karkhana.png"
+},
+"ksum": {
+"from": "https://startupmission.kerala.gov.in/fav/apple-icon-180x180.png",
+"src": "assets/logos/ksum.png"
+},
+"kumasihive": {
+"from": "https://upload.wikimedia.org/wikipedia/commons/9/95/Kumasi-HIVE-Logo.webp?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail_unscaled",
+"src": "assets/logos/kumasihive.webp"
+},
+"lhs": {
+"from": "https://london.hackspace.org.uk/favicon.ico",
+"src": "assets/logos/lhs.ico"
+},
+"metalab": {
+"from": "https://metalab.at/favicon.ico",
+"src": "assets/logos/metalab.ico"
+},
+"noisebridge": {
+"from": "https://icons.duckduckgo.com/ip3/www.noisebridge.net.ico",
+"src": "assets/logos/noisebridge.ico"
+},
+"resistor": {
+"from": "https://www.nycresistor.com/wp-content/uploads/2026/09/Favicon.svg",
+"src": "assets/logos/resistor.svg"
+},
+"tinkering": {
+"from": "https://icons.duckduckgo.com/ip3/www.exploratorium.edu.ico",
+"src": "assets/logos/tinkering.ico"
+},
+"tworks": {
+"from": "https://images.squarespace-cdn.com/content/v1/5b03aa4f31d4df8db1fccf03/ffedf2dc-6a5e-4f95-9f81-4f366aabfc42/favicon.ico?format=100w",
+"src": "assets/logos/tworks.png"
+},
+"waag": {
+"from": "https://waag.org/apple-touch-icon.png",
+"src": "assets/logos/waag.png"
+},
+"workbench": {
+"from": "https://workbenchprojects.com/wp-content/uploads/2019/11/cropped-WP-Logo@3x-180x180.png",
+"src": "assets/logos/workbench.png"
+},
+"xinchejian": {
+"from": "https://xinchejian.com/apple-touch-icon.png",
+"src": "assets/logos/xinchejian.png"
+}
+}
