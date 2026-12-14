@@ -5,7 +5,7 @@
 },
 "artisans": {
 "from": "https://images.squarespace-cdn.com/content/v1/691b3ca4097f1656ccd69e28/9664863f-6c3b-4217-896e-551743e22d65/favicon.ico",
-"src": "assets/logos/artisans.webp"
+"src": "assets/logos/artisans.png"
 },
 "asylum": {
 "from": "https://cdn.prod.website-files.com/6a86d2f2669c6a997ae7b373/6b125a1126b78f02c881aaed_makers-asylum-favicon-light-color-512.png",
@@ -88,7 +88,7 @@
 "src": "assets/logos/lhs.ico"
 },
 "metalab": {
-"from": "https://metalab.at/favicon.ico",
+"from": "https://icons.duckduckgo.com/ip3/metalab.at.ico",
 "src": "assets/logos/metalab.ico"
 },
 "noisebridge": {
