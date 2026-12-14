@@ -102,7 +102,7 @@ def column(fields, rows, name):
 
 def annotate(path, regs):
     data = json.load(open(path))
-    key = next(k for k, v in data.items() if isinstance(v, list) and k not in ('fields', 'days'))
+    key = next(k for k, v in data.items() if isinstance(v, list) and k not in ('fields', 'days', 'skipped', 'links'))  # skipped (OSM boxes) and links are not rows
     rows = data[key]
     if not rows:
         return
