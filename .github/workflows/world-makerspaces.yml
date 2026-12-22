@@ -16,7 +16,7 @@ jobs:
         with: { ref: '${{ github.ref_name }}' }  # latest branch head, not the commit that queued this run
       - run: python3 tools/world.py makerspaces data/world-makerspaces.json
         continue-on-error: true  # last week's file stays if Wikidata does not answer; OpenStreetMap still runs
-      - run: python3 tools/directories.py makerspaces
+      - run: sudo apt-get -qq update && sudo apt-get -qq install -y poppler-utils && python3 tools/directories.py makerspaces  # pdftotext reads the Atal Tinkering Labs list
         continue-on-error: true  # last week's file stays if a directory does not answer
       - run: python3 tools/osm.py makerspaces data/osm-makerspaces.json
         timeout-minutes: 120

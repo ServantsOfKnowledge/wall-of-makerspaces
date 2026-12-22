@@ -1,21 +1,29 @@
-"""Add the active spaces listed on hackerspaces.org and fablabs.io that Wikidata and the wall lack. Writes data/directories-<wall>.json.
+"""Add the active spaces listed on hackerspaces.org and fablabs.io that Wikidata and the wall lack, and India's Atal Tinkering Labs. Writes data/directories-<wall>.json.
 
     python3 tools/directories.py makerspaces [out]
 
 Rows have the world-layer columns; their id is hackerspaces/<wiki page> or fablabs/<slug>, so the page links back to
 the listing. A space already on the map (within 150 m, or the same name within 2 km) is left out, using the same
 check as tools/osm.py, which runs next and in turn skips these. Country is filled later by tools/places.py.
-Runs weekly in GitHub Actions; neither site is reachable from every machine.
+Atal Tinkering Labs: the school list Atal Innovation Mission (NITI Aayog) publishes as a PDF (needs pdftotext, from
+poppler-utils). It gives no coordinates, so each lab sits near the middle of its district (Wikidata), spread a few km
+so that labs in one district do not stack; ids are atl/<ATL UID>. They are not checked against the other layers.
+Runs weekly in GitHub Actions; none of these sites is reachable from every machine.
 """
-import json, re, sys, time, urllib.parse, urllib.request
+import hashlib, json, re, subprocess, sys, time, urllib.parse, urllib.request
 from datetime import date
 
 import osm  # tools/osm.py: kinds, the near-by check and the row layout
+from world import sparql  # tools/world.py
 
 UA = {'User-Agent': 'servantsofknowledge-walls-data/1.0 (open data project)'}
 HS_APIS = ['https://wiki.hackerspaces.org/w/api.php', 'https://wiki.hackerspaces.org/api.php']
 FABLABS = 'https://api.fablabs.io/0/labs.json'
 GONE = r'closed|defunct|suspend|inactive|dead|planned'
+ATL_PDF = 'https://www.aim.gov.in/pdf/OperationalATLsInIndia.pdf'
+# shortcut: rows whose UDISE code or ATL UID wraps onto another line are skipped (about 350 of 10,000 in the 2022 list); parse those too if the list grows
+ATL_ROW = re.compile(r'^\s*(\d{1,5})\s+(.*?)\s+([0-9a-fA-F]{5,9})\s+(\d{11})\s+([A-Z][a-z]{2}-\d{2})\s*(.*?)\s*$')
+SMALL = {'AND', 'OF', 'THE', 'FOR', 'IN', 'AT', 'BY'}
 
 
 def get(url, tries=3):
@@ -88,6 +96,83 @@ def fablabs():
     return els
 
 
+def letters(s):
+    return re.sub(r'[^a-z]', '', s.lower().replace('district', ''))
+
+
+def tidy(name):
+    """School names come in capitals: title-case them, keeping short acronyms (DAV, JNV, KV) as they are."""
+    words = re.sub(r'\s+', ' ', name).strip().split(' ')
+    return ' '.join(w.lower() if w in SMALL and i else w if len(w) <= 3 and w.isalpha() and w not in SMALL else w.capitalize() for i, w in enumerate(words))
+
+
+def parse_atl(text):
+    """(uid, udise, before-uid text, school) for each row of the AIM list, as pdftotext -layout prints it."""
+    out, lines = [], text.splitlines()
+    for i, line in enumerate(lines):
+        m = ATL_ROW.match(line)
+        if not (m and m[6]):
+            continue
+        school = m[6]
+        for nxt in lines[i + 1:i + 3]:  # a long school name wraps onto the next line, in the same column
+            if not nxt.strip() or ATL_ROW.match(nxt) or len(nxt) - len(nxt.lstrip()) < m.start(6) - 4:
+                break
+            school += ' ' + nxt.strip()
+        out.append((m[3].lower(), m[4], m[2], school))
+    return out
+
+
+def districts():
+    """Districts of India on Wikidata: [(letters of a name, lat, lon, state)], every label and alias."""
+    rows = sparql('''SELECT ?d ?coord ?stateLabel ?n WHERE { ?d wdt:P31/wdt:P279* wd:Q1149652 ; wdt:P625 ?coord ; wdt:P131 ?state .
+      { ?d rdfs:label ?n } UNION { ?d skos:altLabel ?n } FILTER(LANG(?n) = "en")
+      SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }''')
+    out = []
+    for b in rows:
+        p = re.match(r'Point\(([-\d.eE]+) ([-\d.eE]+)\)', b['coord']['value'])
+        if p and len(letters(b['n']['value'])) >= 3:
+            out.append((letters(b['n']['value']), float(p[2]), float(p[1]), b.get('stateLabel', {}).get('value', '')))
+    return out
+
+
+def place(where, dists):
+    """The district named in the text before the UID: the longest district name in it, preferring one in the state also named there."""
+    t = letters(where)
+    hits = [d for d in dists if d[0] in t]
+    if not hits:
+        return None
+    in_state = [d for d in hits if letters(d[3])[:6] and letters(d[3])[:6] in t[:len(letters(d[3])) + 2]]
+    return max(in_state or hits, key=lambda d: len(d[0]))
+
+
+def spread(uid, lat, lon):
+    h = hashlib.md5(uid.encode()).digest()
+    return round(lat + (h[0] - 127.5) / 127.5 * 0.05, 4), round(lon + (h[1] - 127.5) / 127.5 * 0.05, 4)  # up to about 5 km
+
+
+def atl_rows(text, dists):
+    labs, rows, missed = parse_atl(text), [], 0
+    for uid, udise, where, school in labs:
+        d = place(where, dists)
+        if not d:
+            missed += 1
+            continue
+        lat, lon = spread(uid, d[1], d[2])
+        rows.append([f'{tidy(school)} (Atal Tinkering Lab)', lat, lon, 'India', f'atl/{uid}', 'school', '', '', '', ''])
+    print(len(labs), 'Atal Tinkering Labs listed,', len(rows), 'placed,', missed, 'with no district found', file=sys.stderr)
+    return rows
+
+
+def atl():
+    try:
+        pdf = urllib.request.urlopen(urllib.request.Request(ATL_PDF, headers={'User-Agent': 'Mozilla/5.0'}), timeout=300).read()
+        text = subprocess.run(['pdftotext', '-layout', '-', '-'], input=pdf, capture_output=True, check=True).stdout.decode('utf-8', 'replace')
+        return atl_rows(text, districts())
+    except Exception as error:  # the other directories still count
+        print('Atal Tinkering Labs skipped:', error, file=sys.stderr)
+        return []
+
+
 def rows(elements, known, onmap, cfg):
     got = osm.scout(elements, known, onmap, cfg)
     for r in got:
@@ -107,8 +192,9 @@ def main(wall, out):
     hs, fl = hackerspaces(), fablabs()
     got = rows(hs + fl, known, onmap, cfg)
     print(len(hs), 'hackerspaces.org,', len(fl), 'fablabs.io,', len(got), 'new', file=sys.stderr)
+    got += atl() if wall == 'makerspaces' else []
     assert len(got) >= 300, f'only {len(got)} new places: refusing to overwrite'
-    json.dump({'source': 'hackerspaces.org and fablabs.io', 'links': ['https://wiki.hackerspaces.org/', 'https://www.fablabs.io/'], 'retrieved': date.today().isoformat(),
+    json.dump({'source': 'hackerspaces.org, fablabs.io and Atal Innovation Mission', 'links': ['https://wiki.hackerspaces.org/', 'https://www.fablabs.io/', ATL_PDF], 'retrieved': date.today().isoformat(),
                'count': len(got), 'fields': ['name', 'lat', 'lon', 'country', 'wikidata', 'kind', 'city', 'state', 'image', 'url'], wall: sorted(got)},
               open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 
@@ -122,6 +208,14 @@ if __name__ == '__main__':
                {'type': 'hackerspaces', 'id': 'c-base', 'lat': 52.513, 'lon': 13.42, 'tags': {'name': 'c-base', 'hackerspace': 'hackerspace'}}]
         got = rows(els, [['c-base', 52.5129, 13.4199]], set(), osm.WALLS['makerspaces'])
         assert [(r[4], r[5]) for r in got] == [('fablabs/fablabbcn', 'fablab')], got
+        text = '1       DELHI           SOUTH WEST DELHI         d1c18674       07080317203       Dec-16       DAV PUBLIC SCHOOL\n' \
+               '15      TAMIL NADU      THOOTHUKUDI (TUTICORIN) 050e6391        33280103703       Dec-16       SUBBIAH VIDYALAYAM GIRLS HIGHER\n' \
+               '                                                                                               SECONDARY SCHOOL\n' \
+               '40      BIHAR           AURANGABAD               69fc2368         10203103005       Dec-16       GOVT HIGH SCHOOL\n      PRADESH\n'
+        dists = [('southwestdelhi', 28.58, 77.03, 'Delhi'), ('thoothukudi', 8.8, 78.1, 'Tamil Nadu'), ('aurangabad', 19.9, 75.3, 'Maharashtra'), ('aurangabad', 24.75, 84.37, 'Bihar'), ('delhi', 28.6, 77.2, 'Delhi')]
+        got = atl_rows(text, dists)
+        assert [r[0] for r in got] == ['DAV Public School (Atal Tinkering Lab)', 'Subbiah Vidyalayam Girls Higher Secondary School (Atal Tinkering Lab)', 'Govt High School (Atal Tinkering Lab)'], got
+        assert abs(got[0][1] - 28.58) <= 0.05 and abs(got[2][1] - 24.75) <= 0.05 and got[1][4] == 'atl/050e6391', got
         print('ok')
     else:
         main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else f'data/directories-{sys.argv[1]}.json')

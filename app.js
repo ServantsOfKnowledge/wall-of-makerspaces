@@ -9,10 +9,10 @@ const OTHER = 'makerspace', NAMED = [
 ];
 const kindOf = n => (NAMED.find(([, re]) => re.test(n.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) || [OTHER])[0];
 // Rows from IIMA Archives' "Archives on India" list (data/iima.json, built by tools/iima.py) join the world layer; their id is iima<n>, not a Wikidata Q-id.
-const IIMA = w => /^fablabs\//.test(w[4]) ? `https://www.fablabs.io/labs/${encodeURIComponent(w[4].slice(8))}` : `https://wiki.hackerspaces.org/${encodeURIComponent(w[4].slice(13))}`, isQ = w => /^Q\d+$/.test(w[4]);
+const IIMA = w => /^atl\//.test(w[4]) ? 'https://www.aim.gov.in/pdf/OperationalATLsInIndia.pdf' : /^fablabs\//.test(w[4]) ? `https://www.fablabs.io/labs/${encodeURIComponent(w[4].slice(8))}` : `https://wiki.hackerspaces.org/${encodeURIComponent(w[4].slice(13))}`, isQ = w => /^Q\d+$/.test(w[4]);
 const isO = w => /^osm\//.test(w[4]), osmA = w => `<a href="https://www.openstreetmap.org/${esc(w[4].slice(4))}" target="_blank" rel="noopener">OpenStreetMap ›</a>`;
-const from = w => isQ(w) ? 'from Wikidata' : isO(w) ? 'from OpenStreetMap' : (/^fablabs\//.test(w[4]) ? 'from fablabs.io' : 'from hackerspaces.org');
-const srcA = w => isQ(w) ? `<a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">Wikidata ›</a>` : `${/^https?:\/\//.test(w[9] || '') ? `<a href="${esc(w[9])}" target="_blank" rel="noopener">Official site ›</a> ` : ''}${isO(w) ? osmA(w) : `<a href="${IIMA(w)}" target="_blank" rel="noopener">${/^fablabs\//.test(w[4]) ? "fablabs.io" : "hackerspaces.org"} ›</a>`}`;
+const from = w => isQ(w) ? 'from Wikidata' : isO(w) ? 'from OpenStreetMap' : (/^atl\//.test(w[4]) ? 'from Atal Innovation Mission (district-level point)' : /^fablabs\//.test(w[4]) ? 'from fablabs.io' : 'from hackerspaces.org');
+const srcA = w => isQ(w) ? `<a href="https://www.wikidata.org/wiki/${esc(w[4])}" target="_blank" rel="noopener">Wikidata ›</a>` : `${/^https?:\/\//.test(w[9] || '') ? `<a href="${esc(w[9])}" target="_blank" rel="noopener">Official site ›</a> ` : ''}${isO(w) ? osmA(w) : `<a href="${IIMA(w)}" target="_blank" rel="noopener">${/^atl\//.test(w[4]) ? "Atal Tinkering Labs list" : /^fablabs\//.test(w[4]) ? "fablabs.io" : "hackerspaces.org"} ›</a>`}`;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const NE_NAME = { 'United States': 'United States of America', 'Vatican City': 'Vatican' };
 const ANY = [['volunteer', 'Take part from home or in person'], ['online', 'Explore online'], ['open', 'Visit: open nights and membership'], ['', 'Exhibitions, talks and events through the year']];
