@@ -124,7 +124,9 @@ def parse_atl(text):
 
 def districts():
     """Districts of India on Wikidata: [(letters of a name, lat, lon, state)], every label and alias."""
-    rows = sparql('''SELECT ?d ?coord ?stateLabel ?n WHERE { ?d wdt:P31/wdt:P279* wd:Q1149652 ; wdt:P625 ?coord ; wdt:P131 ?state .
+    # the state is found up the located-in chain: many districts are located in a division, not directly in their state
+    rows = sparql('''SELECT ?d ?coord ?stateLabel ?n WHERE { ?d wdt:P31/wdt:P279* wd:Q1149652 ; wdt:P625 ?coord .
+      OPTIONAL { ?d wdt:P131+ ?state . VALUES ?st { wd:Q131541 wd:Q467745 } ?state wdt:P31 ?st . }
       { ?d rdfs:label ?n } UNION { ?d skos:altLabel ?n } FILTER(LANG(?n) = "en")
       SERVICE wikibase:label { bd:serviceParam wikibase:language "en". } }''')
     out = []
@@ -142,10 +144,10 @@ def place(where, dists):
     if not hits:
         return None
     named = lambda d: letters(d[3])[:6] and letters(d[3])[:6] in t[:len(letters(d[3])) + 2]
-    in_state = [d for d in hits if named(d)]
-    if not in_state and any(named(d) for d in dists):  # the state is named but none of its districts is: better unplaced than in another state's district of the same name
+    cands = [d for d in hits if named(d)] or [d for d in hits if not d[3]]
+    if not cands and any(named(d) for d in dists):  # the state is named but none of its districts is: better unplaced than in another state's district of the same name
         return None
-    return max(in_state or hits, key=lambda d: len(d[0]))
+    return max(cands or hits, key=lambda d: len(d[0]))
 
 
 def spread(uid, lat, lon):
@@ -217,7 +219,8 @@ if __name__ == '__main__':
                '40      BIHAR           AURANGABAD               69fc2368         10203103005       Dec-16       GOVT HIGH SCHOOL\n      PRADESH\n'
         dists = [('southwestdelhi', 28.58, 77.03, 'Delhi'), ('thoothukudi', 8.8, 78.1, 'Tamil Nadu'), ('aurangabad', 19.9, 75.3, 'Maharashtra'), ('aurangabad', 24.75, 84.37, 'Bihar'), ('delhi', 28.6, 77.2, 'Delhi')]
         got = atl_rows(text, dists)
-        assert place('MAHARASHTRA     AURANGABAD', [dists[3], ('pune', 18.5, 73.8, 'Maharashtra')]) is None  # Maharashtra named, only Bihar's Aurangabad known
+        assert place('MAHARASHTRA     AURANGABAD', [dists[3], ('pune', 18.5, 73.8, 'Maharashtra')]) is None
+        assert place('MAHARASHTRA     AURANGABAD', [dists[3], ('aurangabad', 19.9, 75.3, ''), ('pune', 18.5, 73.8, 'Maharashtra')])[1] == 19.9  # state unknown on Wikidata beats another state  # Maharashtra named, only Bihar's Aurangabad known
         assert [r[0] for r in got] == ['DAV Public School (Atal Tinkering Lab)', 'Subbiah Vidyalayam Girls Higher Secondary School (Atal Tinkering Lab)', 'Govt High School (Atal Tinkering Lab)'], got
         assert abs(got[0][1] - 28.58) <= 0.03 and abs(got[2][1] - 24.75) <= 0.03 and got[1][4] == 'atl/050e6391', got
         print('ok')
