@@ -141,13 +141,16 @@ def place(where, dists):
     hits = [d for d in dists if d[0] in t]
     if not hits:
         return None
-    in_state = [d for d in hits if letters(d[3])[:6] and letters(d[3])[:6] in t[:len(letters(d[3])) + 2]]
+    named = lambda d: letters(d[3])[:6] and letters(d[3])[:6] in t[:len(letters(d[3])) + 2]
+    in_state = [d for d in hits if named(d)]
+    if not in_state and any(named(d) for d in dists):  # the state is named but none of its districts is: better unplaced than in another state's district of the same name
+        return None
     return max(in_state or hits, key=lambda d: len(d[0]))
 
 
 def spread(uid, lat, lon):
     h = hashlib.md5(uid.encode()).digest()
-    return round(lat + (h[0] - 127.5) / 127.5 * 0.05, 4), round(lon + (h[1] - 127.5) / 127.5 * 0.05, 4)  # up to about 5 km
+    return round(lat + (h[0] - 127.5) / 127.5 * 0.03, 4), round(lon + (h[1] - 127.5) / 127.5 * 0.03, 4)  # up to about 3 km
 
 
 def atl_rows(text, dists):
@@ -214,8 +217,9 @@ if __name__ == '__main__':
                '40      BIHAR           AURANGABAD               69fc2368         10203103005       Dec-16       GOVT HIGH SCHOOL\n      PRADESH\n'
         dists = [('southwestdelhi', 28.58, 77.03, 'Delhi'), ('thoothukudi', 8.8, 78.1, 'Tamil Nadu'), ('aurangabad', 19.9, 75.3, 'Maharashtra'), ('aurangabad', 24.75, 84.37, 'Bihar'), ('delhi', 28.6, 77.2, 'Delhi')]
         got = atl_rows(text, dists)
+        assert place('MAHARASHTRA     AURANGABAD', [dists[3], ('pune', 18.5, 73.8, 'Maharashtra')]) is None  # Maharashtra named, only Bihar's Aurangabad known
         assert [r[0] for r in got] == ['DAV Public School (Atal Tinkering Lab)', 'Subbiah Vidyalayam Girls Higher Secondary School (Atal Tinkering Lab)', 'Govt High School (Atal Tinkering Lab)'], got
-        assert abs(got[0][1] - 28.58) <= 0.05 and abs(got[2][1] - 24.75) <= 0.05 and got[1][4] == 'atl/050e6391', got
+        assert abs(got[0][1] - 28.58) <= 0.03 and abs(got[2][1] - 24.75) <= 0.03 and got[1][4] == 'atl/050e6391', got
         print('ok')
     else:
         main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else f'data/directories-{sys.argv[1]}.json')
